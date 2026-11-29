@@ -1,23 +1,32 @@
 package pl.erneo97.git_communicator.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import pl.erneo97.git_communicator.dto.RepositoryCommand;
 import pl.erneo97.git_communicator.mapper.RepositoryMapper;
+import pl.erneo97.git_communicator.dto.RepositoryDto;
 import pl.erneo97.git_communicator.model.Repository;
 import pl.erneo97.git_communicator.service.RepositoryService;
 
-@RestController()
+@RestController
 @RequestMapping("/repositories")
-@RequiredArgsConstructor()
+@RequiredArgsConstructor
 public class RepositoryController {
     private final RepositoryService repositoryService;
     private final RepositoryMapper repositoryMapper;
 
     @GetMapping("/{owner}/{repository-name}")
-    public Repository getRepository(@PathVariable("owner") String owner, @PathVariable("repository-name") String repositoryName) {
-        return repositoryMapper.toRepository(repositoryService.getRepositoryInformation(owner, repositoryName));
+    public RepositoryDto getRepository(@PathVariable("owner") String owner, @PathVariable("repository-name") String repositoryName) {
+        return repositoryMapper.toDto(repositoryService.getRepositoryGithub(owner, repositoryName));
+    }
+
+    @PostMapping("/{owner}/{repository-name}")
+    public RepositoryDto createRepository(@PathVariable("owner") String owner,
+                                          @PathVariable("repository-name") String repositoryName,
+                                          @Valid @RequestBody RepositoryCommand command) {
+        Repository newRepository = repositoryMapper.toRepository(command, owner, repositoryName);
+        return repositoryMapper.toDto(
+                repositoryService.addRepositoryLocal(newRepository));
     }
 }
