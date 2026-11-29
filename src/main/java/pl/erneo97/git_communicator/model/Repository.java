@@ -1,12 +1,29 @@
 package pl.erneo97.git_communicator.model;
 
+import jakarta.persistence.*;
+import lombok.*;
+
 import java.time.LocalDate;
 
-public record Repository(
-        String fullName,
-        String description,
-        String cloneUrl,
-        long stars,
-        LocalDate createdAt
-) {
+@Entity
+@Table(name = "repositories")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class Repository {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(nullable = false, updatable = false)
+    private Long id;
+
+    @Column(nullable = false)
+    private String fullName;
+
+    private String description;
+    private String cloneUrl;
+    private Long stars;
+
+    @Column(nullable = false, updatable = false)
+    private LocalDate createdAt;
 }
