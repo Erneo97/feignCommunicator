@@ -3,6 +3,7 @@ package pl.erneo97.git_communicator.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pl.erneo97.git_communicator.RepositoryRepository;
 import pl.erneo97.git_communicator.exception.ExceptionMessages;
 import pl.erneo97.git_communicator.exception.RepositoryAlreadyExistsException;
@@ -16,6 +17,7 @@ import pl.erneo97.git_communicator.model.Repository;
 public class RepositoryService {
     private final RepositoryRepository repositoryRepository;
 
+    @Transactional
     public Repository addRepositoryLocal(Repository repository) {
         if (repositoryRepository.existsByFullName(repository.getFullName())) {
             throw new RepositoryAlreadyExistsException(String.format(ExceptionMessages.REPOSITORY_ALREADY_EXISTS, repository.getFullName()));
@@ -24,6 +26,7 @@ public class RepositoryService {
         return repositoryRepository.save(repository);
     }
 
+    @Transactional(readOnly = true)
     public Repository getLocalRepository(String owner, String repo) {
         String fullName = Repository.createFullName(owner, repo);
         log.info("Get local repository full name: {}", fullName);
