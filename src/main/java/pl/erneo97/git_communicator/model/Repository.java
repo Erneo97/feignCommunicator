@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 @Table(name = "repositories")
 @Getter
 @Setter
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class Repository {
