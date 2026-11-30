@@ -26,4 +26,8 @@ public class Repository {
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    public static String createFullName(String owner, String repo) {
+        return String.format("%s/%s", owner, repo);
+    }
 }
