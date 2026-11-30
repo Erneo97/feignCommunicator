@@ -8,7 +8,7 @@ import org.hibernate.validator.constraints.URL;
 
 import java.time.LocalDateTime;
 
-public record RepositoryCommand (
+public record RepositoryCreateCommand(
         @NotBlank(message = "Description must not be blank")
         String description,
 
