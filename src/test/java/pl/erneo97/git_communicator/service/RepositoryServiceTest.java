@@ -56,7 +56,7 @@ class RepositoryServiceTest {
 
         // when
         RepositoryAlreadyExistsException exception =
-                assertThrows(RepositoryAlreadyExistsException.class,() -> repositoryService.addRepositoryLocal(repository));
+                assertThrows(RepositoryAlreadyExistsException.class, () -> repositoryService.addRepositoryLocal(repository));
 
 
         // then
