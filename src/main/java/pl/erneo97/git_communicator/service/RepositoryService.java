@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.erneo97.git_communicator.RepositoryRepository;
 import pl.erneo97.git_communicator.client.GithubClient;
+import pl.erneo97.git_communicator.exception.RepositoryAlreadyExistsException;
 import pl.erneo97.git_communicator.exception.RepositoryNotFound;
 import pl.erneo97.git_communicator.model.GithubRepository;
 import pl.erneo97.git_communicator.model.Repository;
@@ -24,6 +25,9 @@ public class RepositoryService {
     }
 
     public Repository addRepositoryLocal(Repository repository) {
+        if( repositoryRepository.existsByFullName(repository.getFullName()) ) {
+            throw new RepositoryAlreadyExistsException(String.format("Repository with name %s already exists", repository.getFullName()));
+        }
         log.info("Add new repository to local db {}", repository.getFullName());
         return repositoryRepository.save(repository);
     }
@@ -34,5 +38,12 @@ public class RepositoryService {
         } catch (FeignException.NotFound e) {
             throw new RepositoryNotFound(String.format("Repository with name %s/%s not found", owner, repo));
         }
+    }
+
+    public Repository getLocalRepository(String owner, String repo) {
+        String fullName = Repository.createFullName(owner, repo);
+        log.info("Get local repository full name: {}", fullName);
+        return repositoryRepository.findByFullName(fullName)
+                .orElseThrow(() -> new RepositoryNotFound(String.format("Repository '%s' not found", fullName)));
     }
 }
