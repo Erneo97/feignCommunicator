@@ -24,7 +24,7 @@ public class GithubRepositoryProvider {
 
     private GithubRepository getRepositoryGithubOrThrow(String owner, String repo) {
         try {
-            return githubClient.getRepositoryInformation(owner, repo);
+            return githubClient.getRepository(owner, repo);
         } catch (FeignException.NotFound e) {
             throw new RepositoryNotFound(String.format(ExceptionMessages.REPOSITORY_NOT_FOUND, Repository.createFullName(owner, repo)));
         }

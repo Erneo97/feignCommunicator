@@ -10,6 +10,6 @@ import pl.erneo97.git_communicator.model.GithubRepository;
 public interface GithubClient {
 
     @GetMapping(value = "/repos/{owner}/{repo}")
-    GithubRepository getRepositoryInformation(@PathVariable("owner") String owner, @PathVariable("repo") String repo);
+    GithubRepository getRepository(@PathVariable("owner") String owner, @PathVariable("repo") String repo);
 
 }

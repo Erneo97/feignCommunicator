@@ -1,9 +1,11 @@
 package pl.erneo97.git_communicator.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Builder;
 
 import java.time.LocalDateTime;
 
+@Builder
 public record GithubRepository(
         @JsonProperty("full_name")
         String fullName,
