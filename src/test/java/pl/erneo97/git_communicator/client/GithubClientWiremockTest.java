@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.github.tomakehurst.wiremock.WireMockServer;
+import feign.FeignException;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,14 +18,20 @@ import java.time.LocalDateTime;
 import java.time.Month;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
+import static com.github.tomakehurst.wiremock.stubbing.Scenario.STARTED;
 
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-@EnableWireMock(@ConfigureWireMock(baseUrlProperties = "github.api.url"))
+@EnableWireMock(@ConfigureWireMock(
+        name = "github",
+        filesUnderClasspath = "wiremock/github",
+        baseUrlProperties = "github.api.url"))
 class GithubClientWiremockTest {
+    private static final int MAX_ATTEMPTS = 3;
 
-    @InjectWireMock
+    @InjectWireMock("github")
     WireMockServer wireMockServer;
 
     @Autowired
@@ -32,24 +40,23 @@ class GithubClientWiremockTest {
     private final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule()).disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     private final LocalDateTime now = LocalDateTime.of(2018, Month.APRIL, 1, 12, 20);
 
+    private final String repoName = "testRepo";
+    private final String owner = "testOwner";
+    private final String fullName = owner + "/" + repoName;
+    private final String path = "/repos/" + fullName;
+
+    @AfterEach
+    void resetWireMock() {
+        wireMockServer.resetRequests();
+        wireMockServer.resetScenarios();
+    }
+
     @Test
     void getRepository_whenGetRepository_thenReturnsRepository() throws Exception {
         // given
-        String repoName = "testRepo";
-        String owner = "testOwner";
-        String fullName = owner + "/" + repoName;
-        String path = "/repos/" + fullName;
-
-        GithubRepository repository = GithubRepository.builder()
-                .fullName(fullName)
-                .description(null)
-                .stars(2)
-                .createdAt(now).build();
-        wireMockServer.stubFor(get(path)
-                .willReturn(okJson(objectMapper.writeValueAsString(repository))));
+        setScenarioState("repo", "happy");
 
         // when
-
         GithubRepository result = githubClient.getRepository(owner, repoName);
 
         // then
@@ -59,4 +66,27 @@ class GithubClientWiremockTest {
         verify(getRequestedFor(urlPathEqualTo(path)));
     }
 
+    @Test
+    void getRepository_whenFirstAttemptFails5xx_thenRetriesAndReturnsRepository() throws Exception {
+        // given
+        setScenarioState("repo", "retry");
+
+        // when
+        GithubRepository result = githubClient.getRepository(owner, repoName);
+
+        // then
+        assertThat(result.fullName()).isEqualTo(fullName);
+        verify(2, getRequestedFor(urlPathEqualTo(path)));
+    }
+
+    @Test
+    void getRepository_whenNotFound_thenDoesNotRetry() {
+        // given
+        setScenarioState("repo", "not_found");
+
+        // when + then
+        assertThatThrownBy(() -> githubClient.getRepository(owner, repoName))
+                .isInstanceOf(FeignException.NotFound.class);
+        verify(1, getRequestedFor(urlPathEqualTo(path)));
+    }
 }
