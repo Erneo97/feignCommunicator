@@ -1,0 +1,15 @@
+{
+  "scenarioName": "repo",
+  "requiredScenarioState": "retry-recovered",
+  "request": {
+    "method": "GET",
+    "url": "/repos/testOwner/testRepo"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "repos/testRepo.json"
+  }
+}
