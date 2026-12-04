@@ -1,0 +1,11 @@
+{
+  "scenarioName": "repo",
+  "requiredScenarioState": "down",
+  "request": {
+    "method": "GET",
+    "url": "/repos/testOwner/testRepo"
+  },
+  "response": {
+    "status": 500
+  }
+}

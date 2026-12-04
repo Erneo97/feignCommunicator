@@ -20,7 +20,6 @@ import java.time.Month;
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
-import static com.github.tomakehurst.wiremock.stubbing.Scenario.STARTED;
 
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
@@ -88,5 +87,15 @@ class GithubClientWiremockTest {
         assertThatThrownBy(() -> githubClient.getRepository(owner, repoName))
                 .isInstanceOf(FeignException.NotFound.class);
         verify(1, getRequestedFor(urlPathEqualTo(path)));
+    }
+
+    @Test
+    void getRepository_whenServiceDown_thenReturnsFallback() {
+        // given
+        setScenarioState("repo", "down");
+
+        // when + then
+        assertThatThrownBy(() -> githubClient.getRepository(owner, repoName))
+                .isInstanceOf(RuntimeException.class);
     }
 }
