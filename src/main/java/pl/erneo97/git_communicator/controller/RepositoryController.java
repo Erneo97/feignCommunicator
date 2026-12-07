@@ -1,7 +1,10 @@
 package pl.erneo97.git_communicator.controller;
 
+import feign.Body;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import pl.erneo97.git_communicator.dto.RepositoryUpdateCommand;
 import pl.erneo97.git_communicator.facade.LocalRepositoryFacade;
 import pl.erneo97.git_communicator.mapper.RepositoryMapper;
 import pl.erneo97.git_communicator.dto.RepositoryDto;
@@ -25,5 +28,21 @@ public class RepositoryController {
                                           @PathVariable("repository-name") String repositoryName) {
         return repositoryMapper.toDto(
                 localRepositoryFacade.addRepositoryLocal(owner, repositoryName));
+    }
+
+    @PutMapping("/{owner}/{repository-name}")
+    public RepositoryDto updateRepository(@Valid @RequestBody RepositoryUpdateCommand command,
+                                          @PathVariable("owner") String owner,
+                                          @PathVariable("repository-name") String repositoryName) {
+        return repositoryMapper.toDto(
+                localRepositoryFacade.updateRepositoryLocal(owner, repositoryName, command));
+    }
+
+    @DeleteMapping("/{owner}/{repository-name}")
+    public void deleteRepository(
+            @PathVariable("owner") String owner,
+            @PathVariable("repository-name") String repositoryName) {
+
+        localRepositoryFacade.deleteRepositoryLocal(owner, repositoryName);
     }
 }

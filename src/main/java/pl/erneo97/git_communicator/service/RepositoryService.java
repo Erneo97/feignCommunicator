@@ -27,23 +27,25 @@ public class RepositoryService {
     }
 
     @Transactional
-    public void deleteRepositoryLocal(Repository repository) {
-        Repository localRepository = repositoryRepository.findByFullName(repository.getFullName())
-                .orElseThrow(() -> new RepositoryNotFound(String.format(ExceptionMessages.REPOSITORY_NOT_FOUND, repository.getFullName())));
+    public void deleteRepositoryLocal(String fullName) {
+        Repository localRepository = repositoryRepository.findByFullName(fullName)
+                .orElseThrow(() -> new RepositoryNotFound(String.format(ExceptionMessages.REPOSITORY_NOT_FOUND, fullName)));
 
-        log.info("Delete local repository {} id: {}", repository.getFullName(), localRepository.getId());
+        log.info("Delete local repository {} id: {}", localRepository.getFullName(), localRepository.getId());
         repositoryRepository.deleteById(localRepository.getId());
     }
 
     @Transactional
-    public Repository updateRepositoryLocal(Repository repository) {
-        Repository localRepository = repositoryRepository.findByFullName(repository.getFullName())
+    public Repository updateRepositoryLocal(String fullName, Repository repository) {
+        Repository localRepository = repositoryRepository.findByFullName(fullName)
                 .orElseThrow(() -> new RepositoryNotFound(String.format(ExceptionMessages.REPOSITORY_NOT_FOUND, repository.getFullName())));
 
         log.info("Update local repository {}", repository.getFullName());
         localRepository.setCreatedAt(repository.getCreatedAt());
         localRepository.setDescription(repository.getDescription());
         localRepository.setStars(repository.getStars());
+        localRepository.setFullName(repository.getFullName());
+        localRepository.setCloneUrl(repository.getCloneUrl());
 
         return repositoryRepository.save(localRepository);
     }
