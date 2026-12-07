@@ -41,20 +41,16 @@ public class RepositoryService {
                 .orElseThrow(() -> new RepositoryNotFound(String.format(ExceptionMessages.REPOSITORY_NOT_FOUND, repository.getFullName())));
 
         log.info("Update local repository {}", repository.getFullName());
-        localRepository.setCreatedAt(repository.getCreatedAt());
-        localRepository.setDescription(repository.getDescription());
-        localRepository.setStars(repository.getStars());
-        localRepository.setFullName(repository.getFullName());
-        localRepository.setCloneUrl(repository.getCloneUrl());
+        localRepository.update(repository.getFullName(), repository.getDescription(), repository.getCloneUrl(), repository.getStars(), repository.getCreatedAt());
 
         return repositoryRepository.save(localRepository);
     }
 
     @Transactional(readOnly = true)
     public Repository getLocalRepository(String owner, String repo) {
-        String fullName = Repository.createFullName(owner, repo);
-        log.info("Get local repository full name: {}", fullName);
-        return repositoryRepository.findByFullName(fullName)
-                .orElseThrow(() -> new RepositoryNotFound(String.format(ExceptionMessages.REPOSITORY_NOT_FOUND, fullName)));
+        log.info("Get local repository owner {} repository: {}", owner, repo);
+        return repositoryRepository.findByFullName(Repository.createFullName(owner, repo))
+                .orElseThrow(() -> new RepositoryNotFound(String.format(ExceptionMessages.REPOSITORY_NOT_FOUND,
+                        Repository.createFullName(owner, repo))));
     }
 }

@@ -11,7 +11,7 @@ public class Custom5xxErrorDecoder implements ErrorDecoder {
 
     @Override
     public Exception decode(String methodKey, Response response) {
-        if (response.status() >= 500) {
+        if (response.status() == 503) {
             return new RetryableException(
                     response.status(),
                     "Server error " + response.status(),

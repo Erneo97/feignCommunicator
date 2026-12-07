@@ -31,4 +31,12 @@ public class Repository {
     public static String createFullName(String owner, String repo) {
         return String.format("%s/%s", owner, repo);
     }
+
+    public void update(String fullName, String description, String cloneUrl, Long stars, LocalDateTime createdAt) {
+        this.fullName = fullName;
+        this.description = description;
+        this.cloneUrl = cloneUrl;
+        this.stars = stars;
+        this.createdAt = createdAt;
+    }
 }

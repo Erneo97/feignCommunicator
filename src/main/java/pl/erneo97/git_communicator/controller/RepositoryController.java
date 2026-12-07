@@ -2,6 +2,7 @@ package pl.erneo97.git_communicator.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import pl.erneo97.git_communicator.dto.RepositoryUpdateCommand;
 import pl.erneo97.git_communicator.facade.LocalRepositoryFacade;
@@ -23,6 +24,7 @@ public class RepositoryController {
     }
 
     @PostMapping("/{owner}/{repository-name}")
+    @ResponseStatus(HttpStatus.CREATED)
     public RepositoryDto createRepository(@PathVariable("owner") String owner,
                                           @PathVariable("repository-name") String repositoryName) {
         return repositoryMapper.toDto(
@@ -38,6 +40,7 @@ public class RepositoryController {
     }
 
     @DeleteMapping("/{owner}/{repository-name}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteRepository(
             @PathVariable("owner") String owner,
             @PathVariable("repository-name") String repositoryName) {

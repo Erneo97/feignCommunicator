@@ -8,7 +8,7 @@ import pl.erneo97.git_communicator.configuration.FeignConfig;
 import pl.erneo97.git_communicator.model.GithubRepository;
 
 @FeignClient(name = "githubcommunicator-client", url = "${github.api.url}",
-        fallbackFactory =  GithubClientFallbackFactory.class)
+        fallbackFactory = GithubClientFallbackFactory.class)
 public interface GithubClient {
 
     @GetMapping(value = "/repos/{owner}/{repo}")

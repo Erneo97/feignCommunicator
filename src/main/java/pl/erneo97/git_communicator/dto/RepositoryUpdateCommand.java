@@ -10,7 +10,6 @@ public record RepositoryUpdateCommand (
         @NotBlank(message = "field is required")
         String fullName,
 
-        @NotBlank(message = "field is required")
         String description,
 
         @NotBlank(message = "field is required")

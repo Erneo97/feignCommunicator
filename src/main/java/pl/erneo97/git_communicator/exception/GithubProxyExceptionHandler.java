@@ -17,10 +17,10 @@ import java.util.Map;
 
 @RestControllerAdvice
 @Slf4j
-public class GlobalExceptionHandler {
+public class GithubProxyExceptionHandler {
 
-    @ExceptionHandler(RepositoryGlobalException.class)
-    public ProblemDetail handleGlobal(RepositoryGlobalException exception) {
+    @ExceptionHandler(GithubProxyException.class)
+    public ProblemDetail handleGlobal(GithubProxyException exception) {
         log.warn("Error domain, status: {}, msg: {}", exception.getHttpStatus(), exception.getMessage());
         return ProblemDetail.forStatusAndDetail(
                 exception.getHttpStatus(),
@@ -49,7 +49,7 @@ public class GlobalExceptionHandler {
         List<Map<String, String>> errors = getListOfFieldErrorsFromException(exception);
         log.warn("rejected request {} break rules", errors.size());
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,  "request body failed validation");
+                HttpStatus.BAD_REQUEST, "request body failed validation");
         problemDetail.setProperty("errors", errors);
         return problemDetail;
     }

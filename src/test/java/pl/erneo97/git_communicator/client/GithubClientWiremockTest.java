@@ -1,8 +1,5 @@
 package pl.erneo97.git_communicator.client;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import feign.FeignException;
 import org.junit.jupiter.api.AfterEach;
@@ -28,15 +25,12 @@ import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
         filesUnderClasspath = "wiremock/github",
         baseUrlProperties = "github.api.url"))
 class GithubClientWiremockTest {
-    private static final int MAX_ATTEMPTS = 3;
-
     @InjectWireMock("github")
     WireMockServer wireMockServer;
 
     @Autowired
     private GithubClient githubClient;
 
-    private final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule()).disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     private final LocalDateTime now = LocalDateTime.of(2018, Month.APRIL, 1, 12, 20);
 
     private final String repoName = "testRepo";
@@ -53,7 +47,7 @@ class GithubClientWiremockTest {
     @Test
     void getRepository_whenGetRepository_thenReturnsRepository() throws Exception {
         // given
-        setScenarioState("repo", "happy");
+        wireMockServer.setScenarioState("repo", "happy");
 
         // when
         GithubRepository result = githubClient.getRepository(owner, repoName);
@@ -68,7 +62,7 @@ class GithubClientWiremockTest {
     @Test
     void getRepository_whenFirstAttemptFails5xx_thenRetriesAndReturnsRepository() throws Exception {
         // given
-        setScenarioState("repo", "retry");
+        wireMockServer.setScenarioState("repo", "retry");
 
         // when
         GithubRepository result = githubClient.getRepository(owner, repoName);
@@ -81,7 +75,7 @@ class GithubClientWiremockTest {
     @Test
     void getRepository_whenNotFound_thenDoesNotRetry() {
         // given
-        setScenarioState("repo", "not_found");
+        wireMockServer.setScenarioState("repo", "not_found");
 
         // when + then
         assertThatThrownBy(() -> githubClient.getRepository(owner, repoName))
@@ -92,7 +86,7 @@ class GithubClientWiremockTest {
     @Test
     void getRepository_whenServiceDown_thenReturnsFallback() {
         // given
-        setScenarioState("repo", "down");
+        wireMockServer.setScenarioState("repo", "down");
 
         // when + then
         assertThatThrownBy(() -> githubClient.getRepository(owner, repoName))

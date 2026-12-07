@@ -16,7 +16,7 @@ public class GithubClientFallbackFactory implements FallbackFactory<GithubClient
         return new GithubClient() {
             @Override
             public GithubRepository getRepository(String owner, String repo) {
-                if( cause instanceof FeignException.NotFound notFound){
+                if (cause instanceof FeignException.NotFound notFound) {
                     throw notFound;
                 }
 
