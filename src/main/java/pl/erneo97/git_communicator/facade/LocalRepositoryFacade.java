@@ -3,7 +3,6 @@ package pl.erneo97.git_communicator.facade;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import pl.erneo97.git_communicator.dto.RepositoryDto;
 import pl.erneo97.git_communicator.dto.RepositoryUpdateCommand;
 import pl.erneo97.git_communicator.mapper.RepositoryMapper;
 import pl.erneo97.git_communicator.model.GithubRepository;
